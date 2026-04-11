@@ -31,7 +31,7 @@ async def deploy_stream(model_id: str, body: dict) -> StreamingResponse:
     def event_stream():
         build_dir = os.path.join(BUILD_DIR, model_id)
         try:
-            generate_all_files(filepath, inspection, build_dir)
+            generate_all_files(filepath, inspection, model_id, build_dir)
             for step in build_and_deploy(model_id, build_dir):
                 if step.get("step") == "live" and step.get("status") == "done":
                     save_deployment({

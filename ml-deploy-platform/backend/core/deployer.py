@@ -12,7 +12,14 @@ GCLOUD      = os.getenv(
 
 def _run(cmd: list, cwd: Optional[str] = None) -> subprocess.CompletedProcess:
     env = os.environ.copy()
-    env["PATH"] = os.path.dirname(GCLOUD) + ":" + env.get("PATH", "")
+    # Add common paths and gcloud path to ensure docker and gcloud are found
+    common_paths = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    env["PATH"] = f"{os.path.dirname(GCLOUD)}:{common_paths}:{env.get('PATH', '')}"
+    
+    # Try to use system python for gcloud to avoid incompatibilities with newer venv types/pydantic
+    if os.path.exists("/usr/bin/python3"):
+        env["CLOUDSDK_PYTHON"] = "/usr/bin/python3"
+    
     # Keep BuildKit ON (supports --platform), but do NOT set DOCKER_BUILDKIT=0
     env.pop("DOCKER_BUILDKIT", None)
     return subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)

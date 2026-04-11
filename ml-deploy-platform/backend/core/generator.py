@@ -38,7 +38,7 @@ def _safe_identifier(name: str, idx: int) -> str:
     return candidate
 
 
-def generate_app_wrapper(inspection: dict) -> str:
+def generate_app_wrapper(inspection: dict, model_id: str) -> str:
     feature_names = inspection.get("feature_names")
     input_count   = inspection.get("input_count")
 
@@ -96,6 +96,7 @@ class InputData(BaseModel):
 @app.get("/")
 def root() -> dict:
     return {{
+        "model_id": "{model_id}",
         "model": "{model_type}",
         "task": "{task_type}",
         "features": {fields},
@@ -113,9 +114,9 @@ def health() -> dict:
 '''
 
 
-def generate_all_files(model_filepath: str, inspection: Dict, output_dir: str) -> Dict[str, str]:
+def generate_all_files(filepath: str, inspection: dict, model_id: str, output_dir: str) -> dict:
     os.makedirs(output_dir, exist_ok=True)
-    shutil.copy(model_filepath, os.path.join(output_dir, "model.pkl"))
+    shutil.copy(filepath, os.path.join(output_dir, "model.pkl"))
 
     dockerfile_path   = os.path.join(output_dir, "Dockerfile")
     app_path          = os.path.join(output_dir, "app.py")
@@ -124,7 +125,7 @@ def generate_all_files(model_filepath: str, inspection: Dict, output_dir: str) -
     with open(dockerfile_path, "w", encoding="utf-8") as f:
         f.write(DOCKERFILE_TEMPLATE)
     with open(app_path, "w", encoding="utf-8") as f:
-        f.write(generate_app_wrapper(inspection))
+        f.write(generate_app_wrapper(inspection, model_id))
     with open(requirements_path, "w", encoding="utf-8") as f:
         f.write(REQUIREMENTS_TEMPLATE)
 

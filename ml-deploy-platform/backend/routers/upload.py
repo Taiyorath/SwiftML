@@ -1,6 +1,7 @@
 import os
 import shutil
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
@@ -9,8 +10,11 @@ from core.ai_layer import (
     generate_api_docs,
     generate_input_schema,
     generate_model_card,
+    explain_security_findings,
 )
 from core.inspector import inspect_model
+from core.secrets_scanner import run_full_security_scan
+from core.generator import generate_app_wrapper
 
 router = APIRouter()
 UPLOAD_DIR = "/tmp/ml_uploads"
@@ -25,7 +29,8 @@ async def upload_model(file: UploadFile = File(...)) -> dict:
     if not file.filename.endswith((".pkl", ".joblib")):
         raise HTTPException(status_code=400, detail="Unsupported file type. Use .pkl or .joblib")
 
-    model_id = str(uuid.uuid4())[:8]
+    timestamp = datetime.now().strftime("%H%M")
+    model_id = f"{str(uuid.uuid4())[:8]}-{timestamp}"
     model_dir = os.path.join(UPLOAD_DIR, model_id)
     os.makedirs(model_dir, exist_ok=True)
 
@@ -34,12 +39,20 @@ async def upload_model(file: UploadFile = File(...)) -> dict:
         shutil.copyfileobj(file.file, f)
 
     inspection = inspect_model(filepath)
+    
+    # Run security scan
+    generated_app_content = generate_app_wrapper(inspection, model_id)
+    security_scan = run_full_security_scan(filepath, generated_app_content)
+
+    if security_scan["findings"]:
+        security_scan["ai_explanation"] = explain_security_findings(security_scan["findings"])
 
     return {
         "model_id": model_id,
         "filename": file.filename,
         "filepath": filepath,
         "inspection": inspection,
+        "security_scan": security_scan,
         "status": "uploaded",
     }
 
