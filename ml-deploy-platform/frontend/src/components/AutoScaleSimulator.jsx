@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import axios from 'axios'
 
 // ── Pure inline-style constants ──────────────────────────────────────────────
 const C = {
@@ -119,14 +120,54 @@ export default function AutoScaleSimulator () {
   ])
   const [stats, setStats]             = useState({ totalCost: 0, costSaved: 0 })
   const [tick, setTick]               = useState(0)
+  const [isLive, setIsLive]           = useState(false)
+  const [aiAnalysis, setAiAnalysis]   = useState(null)
 
   const sim = useRef({ load: 50, replicas: 2, pending: 0, totalCost: 0, costSaved: 0 })
 
   useEffect(() => {
+    if (isLive) return
     const id = setInterval(() => runTick(), 1000)
     return () => clearInterval(id)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, trafficMode, pods])
+  }, [mode, trafficMode, pods, isLive])
+
+  useEffect(() => {
+    if (!isLive) return
+    const poll = async () => {
+      try {
+        const res = await axios.get('http://localhost:8000/api/live-metrics/status')
+        const data = res.data
+        if (data.error) return
+
+        setPods(data.pods)
+        
+        // Update Live Cost Tracking
+        const s = sim.current
+        // Only increase cost if there is actual traffic (Demo optimization)
+        if (data.load > 10) {
+            const perSecond = data.replicas * 0.000024 * 20 
+            s.totalCost += perSecond
+            
+            if (mode === 'predictive' && data.load < 150 && data.replicas < 4) {
+                s.costSaved += (4 - data.replicas) * perSecond
+            }
+        }
+        
+        setStats({ totalCost: s.totalCost, costSaved: s.costSaved })
+
+        setHistory(prev => [...prev.slice(1), { 
+          load: data.load, 
+          predicted: data.load * 1.05, 
+          cpu: data.cpu, 
+          replicas: data.replicas 
+        }])
+      } catch (err) {
+        console.error("Live metrics failed", err)
+      }
+    }
+    const id = setInterval(poll, 2000)
+    return () => clearInterval(id)
+  }, [isLive])
 
   function runTick () {
     const s = sim.current
@@ -167,11 +208,13 @@ export default function AutoScaleSimulator () {
       if (hIdx.length > 2) newPods.splice(hIdx[0], 1)
     }
 
-    // 6. Cost
-    const perSecond = newPods.length * 0.000024 * 10
-    s.totalCost += perSecond
-    if (mode === 'predictive' && trafficMode === 'normal' && newPods.length < 4)
-      s.costSaved += (4 - newPods.length) * perSecond
+    // 6. Cost (Demo optimization: only charge when load is active)
+    if (s.load > 10) {
+        const perSecond = newPods.length * 0.000024 * 10
+        s.totalCost += perSecond
+        if (mode === 'predictive' && trafficMode === 'normal' && newPods.length < 4)
+            s.costSaved += (4 - newPods.length) * perSecond
+    }
 
     setPods(newPods)
     setStats({ totalCost: s.totalCost, costSaved: s.costSaved })
@@ -212,12 +255,8 @@ export default function AutoScaleSimulator () {
           </div>
 
           {/* Mode toggle */}
-          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.5)', border: `1px solid ${C.border}`, borderRadius: 12, padding: 4, gap: 4 }}>
-            {[
-              { id: 'reactive',   label: 'Standard Reactive' },
-              { id: 'predictive', label: '✦ AI Predictive (LSTM)' },
-            ].map(m => (
-              <button key={m.id} onClick={() => setMode(m.id)} style={{
+          <div style={{ display: 'flex', background: 'rgba(0,0,0,0.5)', border: `1px solid ${isLive ? C.green : C.border}`, borderRadius: 12, padding: 4, gap: 4 }}>
+             <button onClick={() => setIsLive(false)} style={{
                 padding       : '10px 22px',
                 borderRadius  : 9,
                 border        : 'none',
@@ -226,17 +265,26 @@ export default function AutoScaleSimulator () {
                 fontWeight    : 700,
                 fontSize      : 13,
                 transition    : 'all 0.2s',
-                background    : mode === m.id
-                  ? (m.id === 'predictive'
-                      ? 'linear-gradient(135deg,#9333ea,#4f46e5)'
-                      : 'rgba(255,255,255,0.10)')
-                  : 'transparent',
-                color         : mode === m.id ? '#fff' : C.muted,
-                boxShadow     : mode === m.id && m.id === 'predictive' ? '0 0 20px rgba(124,58,237,0.35)' : 'none',
+                background    : !isLive ? 'rgba(255,255,255,0.10)' : 'transparent',
+                color         : !isLive ? '#fff' : C.muted,
               }}>
-                {m.label}
+                Mock Simulation
               </button>
-            ))}
+              <button onClick={() => setIsLive(true)} style={{
+                padding       : '10px 22px',
+                borderRadius  : 9,
+                border        : 'none',
+                cursor        : 'pointer',
+                fontFamily    : 'inherit',
+                fontWeight    : 700,
+                fontSize      : 13,
+                transition    : 'all 0.2s',
+                background    : isLive ? 'linear-gradient(135deg,#059669,#10b981)' : 'transparent',
+                color         : isLive ? '#fff' : C.muted,
+                boxShadow     : isLive ? '0 0 20px rgba(16,185,129,0.35)' : 'none',
+              }}>
+                ● Live Cluster Mode
+              </button>
           </div>
         </div>
 
