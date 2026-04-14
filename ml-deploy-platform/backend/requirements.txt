@@ -7,3 +7,5 @@ numpy
 pandas
 google-genai
 python-dotenv
+kubernetes
+requests

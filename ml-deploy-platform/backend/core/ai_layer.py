@@ -10,8 +10,8 @@ from typing import Any, Dict
 class AILayerUnavailable(Exception):
     pass
 
-GROQ_API_KEY = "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"
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 def _extract_json(text: str) -> Dict[str, Any]:
     payload = text.strip()

@@ -6,19 +6,33 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+.Python
+env/
 
 # Node
 node_modules/
 dist/
+build/
 
-# Env
+# Firebase
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Env & Secrets
 .env
 .env.*
+*.pkl
+*.joblib
+firebase-adminsdk.json
 
-# OS/editor
+# OS/Editor
 .DS_Store
 .vscode/
+.idea/
 
-# Generated model build artifacts
+# SwiftML specific
 /tmp/ml_uploads/
 /tmp/ml_builds/
+google-cloud-sdk/

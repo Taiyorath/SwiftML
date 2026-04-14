@@ -16,8 +16,10 @@ def _run(cmd: list, cwd: Optional[str] = None) -> subprocess.CompletedProcess:
     common_paths = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
     env["PATH"] = f"{os.path.dirname(GCLOUD)}:{common_paths}:{env.get('PATH', '')}"
     
-    # Try to use system python for gcloud to avoid incompatibilities with newer venv types/pydantic
-    if os.path.exists("/usr/bin/python3"):
+    # Force gcloud to use Python 3.11 (Homebrew) to avoid compatibility crashes with system Python 3.9.6
+    if os.path.exists("/opt/homebrew/bin/python3.11"):
+        env["CLOUDSDK_PYTHON"] = "/opt/homebrew/bin/python3.11"
+    elif os.path.exists("/usr/bin/python3"):
         env["CLOUDSDK_PYTHON"] = "/usr/bin/python3"
     
     # Keep BuildKit ON (supports --platform), but do NOT set DOCKER_BUILDKIT=0
@@ -37,35 +39,24 @@ def build_and_deploy(model_id: str, build_dir: str) -> Generator[Dict, None, Non
     yield {"step": "analyzing",  "status": "done", "message": "Analysed model metadata"}
     yield {"step": "generating", "status": "done", "message": "Generated Dockerfile & API wrapper"}
 
-    # ── Docker build ────────────────────────────────────────────────────────
-    # --platform linux/amd64  → Cloud Run is always x86-64 (Mac is ARM64)
-    # --provenance=false       → stops BuildKit creating an attestation
-    #                            manifest that causes "already exists" conflict
-    # --no-cache               → always clean build
+    # ── Cloud Build ─────────────────────────────────────────────────────────
     yield {"step": "building", "status": "running",
-           "message": "Building Docker image (linux/amd64)..."}
+           "message": "Submitting Cloud Build (linux/amd64)..."}
+    
+    # We use gcloud builds submit which handles building and pushing in one go
     res = _run([
-        "docker", "build",
-        "--platform", "linux/amd64",
-        "--provenance=false",
-        "--no-cache",
-        "-t", image_name,
-        build_dir,
+        GCLOUD, "builds", "submit",
+        "--tag", image_name,
+        "--project", GCP_PROJECT,
+        build_dir
     ])
+
     if res.returncode != 0:
         yield {"step": "building", "status": "error",
                "message": (res.stderr or res.stdout)[-900:]}
         return
-    yield {"step": "building", "status": "done", "message": "Docker image built (amd64) ✓"}
-
-    # ── Docker push ─────────────────────────────────────────────────────────
-    yield {"step": "pushing", "status": "running", "message": "Pushing image to gcr.io..."}
-    res = _run(["docker", "push", image_name])
-    if res.returncode != 0:
-        yield {"step": "pushing", "status": "error",
-               "message": (res.stderr or res.stdout)[-900:]}
-        return
-    yield {"step": "pushing", "status": "done", "message": "Image pushed to gcr.io ✓"}
+    yield {"step": "building", "status": "done", "message": "Cloud Build successful ✓"}
+    yield {"step": "pushing", "status": "done", "message": "Image available in registry ✓"}
 
     # ── Cloud Run deploy ────────────────────────────────────────────────────
     yield {"step": "deploying", "status": "running", "message": "Deploying to Cloud Run..."}

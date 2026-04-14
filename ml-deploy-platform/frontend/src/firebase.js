@@ -1,5 +1,12 @@
 import { initializeApp } from "firebase/app";
-import { getFirestore, collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { 
+  getFirestore, 
+  collection, 
+  onSnapshot, 
+  orderBy, 
+  query 
+} from "firebase/firestore";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDpEIvklb9Hw22U4OAqNSBgnnFtRQ1VwTM",
@@ -8,11 +15,13 @@ const firebaseConfig = {
   storageBucket: "cloud2026-f6912.firebasestorage.app",
   messagingSenderId: "652964220203",
   appId: "1:652964220203:web:ec858197fa6ee990d7896e",
-  measurementId: "G-6QWF5B51LS",
+  measurementId: "G-6QWF5B51LS"
 };
 
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
+export const auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
 
 // Helper: subscribe to all deployed models, real-time
 export function subscribeToModels(callback) {

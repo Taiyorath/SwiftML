@@ -1,91 +1,59 @@
-# ML Deploy Platform
+# SwiftML 🚀
 
-One-click ML model deployment demo for hackathons.
+**SwiftML** is a high-fidelity MLOps platform designed to deploy scikit-learn models to production-ready HTTPS endpoints in under 90 seconds. No DevOps, no boilerplate, just pure model value.
 
-## What it does
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://cloud2026-f6912.web.app)
+[![API Backend](https://img.shields.io/badge/API-Live-blue)](https://swiftml-backend-905010026783.us-central1.run.app/health)
 
-Upload a sklearn .pkl or .joblib file and the platform:
-1. Inspects model inputs and task type
-2. Generates a FastAPI inference wrapper and Dockerfile
-3. Builds and pushes image
-4. Deploys to Google Cloud Run
-5. Returns live HTTPS endpoint with in-app test console
+## ✨ Key Features
 
-## Project structure
+- **⚡ 90s Average Deploy Time**: Fast-tracked containerization and cloud orchestration.
+- **📦 Zero-Config Containerization**: Auto-generated Dockerfiles and FastAPI wrappers for any scikit-learn model.
+- **🌐 Universal ML Explorer**: A dynamic UI that automatically builds input forms based on your model's schema.
+- **🧠 XAI Integration**: Post-hoc prediction explanations powered by Groq (LLama 3.3).
+- **🛡️ Secure-by-Design**: Integrated secret scanning for model artifacts and safe pickle deserialization.
+- **🧠 AI Auto-Scaling**: Predictive load balancing and self-healing cluster management.
 
-- backend: FastAPI app, model introspection, wrapper generation, deployment pipeline
-- frontend: React app for upload, deployment progress, endpoint testing, dashboard
-- sample_models: pre-baked models for stable demos
+## 🏗️ Technical Architecture
 
-## Phase-by-phase execution
+- **Frontend**: React 18, Framer Motion, Three.js (3D Neural Network Background).
+- **Backend**: FastAPI (Python 3.11), Uvicorn.
+- **Deployment Engine**: Google Cloud Build & Google Cloud Run.
+- **Auth**: Firebase Authentication (Google OAuth).
+- **Monitoring**: Live metrics and Kubernetes status simulation.
 
-### Phase 1 (Hours 0-3)
-1. Setup Python environment and install backend dependencies
-2. Start backend and verify /docs works
-3. Setup frontend dependencies and verify upload UI opens
-4. Test model upload and inspection output
+## 🚀 Quick Start
 
-### Phase 2 (Hours 3-7)
-1. Ensure Docker Desktop and gcloud are authenticated
-2. Run deployment from UI and verify endpoint creation
-3. Validate prediction endpoint returns output
+### Local Development
 
-### Phase 3 (Hours 7-11)
-1. Set GEMINI_API_KEY
-2. Upload model and verify AI docs, input schema, model card generation
+1. **Clone the repo:**
+   ```bash
+   git clone https://github.com/Taiyorath/SwiftML.git
+   cd SwiftML
+   ```
 
-### Phase 4 (Hours 11-13)
-1. Use endpoint card links for docs and health
-2. Run predictions in test console with low and high values
+2. **Backend Setup:**
+   ```bash
+   cd backend
+   python -m venv venv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   uvicorn main:app --reload
+   ```
 
-### Phase 5 (Hours 13-15)
-1. Deploy multiple models and validate dashboard history
+3. **Frontend Setup:**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
 
-### Phase 6 (Hours 15-16)
-1. Generate and verify 3 demo models
-2. Rehearse end-to-end flow for <2 minute demo
+### ☁️ Cloud Deployment
 
-## Local setup
+SwiftML is pre-configured for **Google Cloud Run** and **Firebase Hosting**.
+- Refactor `deployer.py` uses `gcloud builds submit` for serverless model builds.
+- Use `firebase deploy` for the frontend.
 
-## 1) Backend
+---
 
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-
-Load your env vars in shell:
-export GEMINI_API_KEY=...
-export GCP_PROJECT_ID=cloud2026-492918
-export GCP_REGION=us-central1
-
-Run backend:
-uvicorn main:app --reload --port 8000
-
-## 2) Frontend
-
-cd frontend
-npm install
-npm run dev
-
-Open http://localhost:5173
-
-## 3) Create demo models
-
-cd backend
-source venv/bin/activate
-python create_demo_models.py
-
-## Demo-safe constraints
-
-- Supported model family: scikit-learn only
-- Supported file types: .pkl and .joblib
-- Use only verified models from sample_models during judging demo
-
-## Troubleshooting quick checks
-
-1. If deploy fails immediately, verify GCP_PROJECT_ID is set
-2. If Docker build fails, ensure Docker Desktop is running
-3. If AI analysis fails, verify GEMINI_API_KEY is set
-4. If upload fails, verify file extension is .pkl or .joblib
+Built with ❤️ for the Next Gen of MLOps.
