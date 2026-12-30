@@ -5,6 +5,7 @@ node_modules/
 
 # Google Cloud SDK
 google-cloud-sdk/
+google-cloud-cli-*.tar.gz
 
 # Python / FastAPI
 venv/
@@ -27,12 +28,13 @@ coverage.xml
 *.log
 .pytest_cache/
 
-# Environment configurations
+# Environment configurations & secrets
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+.gcp-key.json
+*-key.json
+service-account*.json
 firebase-adminsdk.json
 
 # Logs
@@ -45,7 +47,7 @@ yarn-error.log*
 # MacOS
 .DS_Store
 
-# Build
+# Build & Model Artifacts
 dist/
 build/
 *.pkl

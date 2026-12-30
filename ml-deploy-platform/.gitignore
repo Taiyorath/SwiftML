@@ -23,6 +23,10 @@ ui-debug.log*
 # Env & Secrets
 .env
 .env.*
+!.env.example
+.gcp-key.json
+*-key.json
+service-account*.json
 *.pkl
 *.joblib
 firebase-adminsdk.json
