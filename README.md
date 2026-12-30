@@ -3,7 +3,7 @@
 **Zero-config MLOps platform to turn scikit-learn artifacts into authenticated, production-ready HTTPS APIs on Google Cloud Run — in under 90 seconds.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen)](https://cloud2026-f6912.web.app)
+[![Vercel Ready](https://img.shields.io/badge/Frontend-Vercel%20Ready-000000?logo=vercel&logoColor=white)](ml-deploy-platform/frontend/vercel.json)
 [![Backend API](https://img.shields.io/badge/API-Health-blue)](https://swiftml-backend-905010026783.us-central1.run.app/health)
 [![React 18](https://img.shields.io/badge/Frontend-React%2018%20%2B%20Vite-61DAFB?logo=react&logoColor=black)](ml-deploy-platform/frontend/package.json)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](ml-deploy-platform/backend/main.py)
@@ -88,7 +88,7 @@ SwiftML/
 │   ├── frontend/
 │   │   ├── index.html               # Fonts (Plus Jakarta Sans / JetBrains Mono)
 │   │   ├── vite.config.js           # Dev server configured on port 6060
-│   │   ├── firebase.json            # Firebase Hosting config
+│   │   ├── vercel.json              # Vercel SPA routing & build config
 │   │   └── src/
 │   │       ├── App.jsx              # Routing, auth guard & dashboard layout
 │   │       ├── firebase.js          # Firebase client initialization
@@ -126,7 +126,7 @@ SwiftML/
 | --- | --- |
 | **Frontend** | React 18, Vite 5, React Router 7, Framer Motion, Recharts, Axios, Tailwind CSS, Three.js |
 | **Backend** | Python 3.11, FastAPI, Uvicorn, Pydantic, scikit-learn, Joblib, NumPy, Pandas |
-| **Cloud & Deployment** | Google Cloud Build, Google Cloud Run, `gcloud` CLI, Firebase Hosting |
+| **Cloud & Deployment** | Google Cloud Build, Google Cloud Run, `gcloud` CLI, Vercel (Frontend) |
 | **Auth** | Firebase Authentication (Email/Password & Google OAuth) |
 | **AI / Observability** | Groq (`llama-3.3-70b-versatile`), Google GenAI SDK, Prometheus, Kubernetes |
 
@@ -171,6 +171,14 @@ npm run dev
 cd ml-deploy-platform/backend
 python create_demo_models.py
 ```
+
+### 5. Deploy Frontend on Vercel
+Import the repository in Vercel with:
+- **Root Directory:** `ml-deploy-platform/frontend`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+
+SPA routing rewrites are preconfigured in [`ml-deploy-platform/frontend/vercel.json`](ml-deploy-platform/frontend/vercel.json). Remember to add your Vercel domain under **Firebase Console → Authentication → Settings → Authorized domains** so Google sign-in continues to work.
 
 ---
 
