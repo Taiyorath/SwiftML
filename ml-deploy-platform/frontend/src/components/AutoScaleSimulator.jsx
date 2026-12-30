@@ -7,7 +7,7 @@ const C = {
   surface:   'rgba(255,255,255,0.04)',
   border:    'rgba(255,255,255,0.10)',
   borderBr:  'rgba(79,172,254,0.35)',
-  accent:    '#4facfe',
+  accent:    '#F7C992',
   purple:    '#a78bfa',
   green:     '#4ade80',
   red:       '#f87171',
@@ -246,7 +246,7 @@ export default function AutoScaleSimulator () {
               </span>
               <span style={{ width: 8, height: 8, borderRadius: '50%', background: C.green, boxShadow: `0 0 8px ${C.green}`, display: 'inline-block', animation: 'pulse 1.5s ease-in-out infinite' }} />
             </div>
-            <h1 style={{ fontSize: 36, fontWeight: 900, margin: 0, background: 'linear-gradient(135deg, #4facfe 0%, #a78bfa 50%, #f472b6 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: 36, fontWeight: 800, margin: 0, background: 'linear-gradient(135deg, #FFFFFF 0%, #F7C992 60%, #E8B84B 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', letterSpacing: '-0.035em' }}>
               AI Auto-Scale Simulator
             </h1>
             <p style={{ color: C.muted, marginTop: 8, fontSize: 14, maxWidth: 560 }}>

@@ -59,16 +59,21 @@ export default function AuthPage() {
       <Background3D />
       
       <motion.div 
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="glass-panel auth-card"
+        style={{ background: '#141414', border: '1px solid rgba(255,255,255,0.14)', borderRadius: 28 }}
       >
         <div className="auth-header">
-          <h2 className="auth-title">{isLogin ? "Welcome Back" : "Create Account"}</h2>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 999, background: 'rgba(247, 201, 146, 0.12)', border: '1px solid rgba(247, 201, 146, 0.3)', color: '#F7C992', fontSize: 12, fontWeight: 700, marginBottom: 18 }}>
+            SWIFTML CONSOLE
+          </div>
+          <h2 className="auth-title" style={{ letterSpacing: '-0.03em' }}>{isLogin ? "Welcome Back" : "Create Account"}</h2>
           <p className="auth-subtitle">
             {isLogin 
               ? "Access your ML deployment command center." 
-              : "Join the elite model deployment fleet."}
+              : "Deploy scikit-learn models in under 90 seconds."}
           </p>
         </div>
 
