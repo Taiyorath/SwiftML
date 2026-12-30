@@ -16,6 +16,7 @@ import GlassModal from "./components/GlassModal";
 import SecurityScan from "./components/SecurityScan";
 import AutoScaleSimulator from "./components/AutoScaleSimulator";
 import APICheck from "./components/APICheck";
+import CloudCredentials from "./components/CloudCredentials";
 
 const API_BASE = window.location.hostname === "localhost" 
   ? "http://localhost:8000" 
@@ -34,10 +35,11 @@ function ProtectedRoute({ children, user, loading }) {
 }
 
 const CloudLogo = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ width: 22, height: 22 }}>
-    <path d="M17.5 19c2.5 0 4.5-2 4.5-4.5 0-2-1.3-3.7-3.2-4.2-.3-3.1-2.9-5.3-5.8-5.3-2.3 0-4.3 1.4-5.1 3.4C5.1 8.1 3 10.1 3 12.5c0 2.5 2 4.5 4.5 4.5h10"/>
-    <path d="M12 13v-4"/>
-    <path d="m9 12 3-3 3 3"/>
+  <svg viewBox="0 0 24 24" fill="none" style={{ width: 20, height: 20 }}>
+    <circle cx="6.5" cy="12" r="2.6" fill="currentColor" />
+    <circle cx="16.5" cy="6.5" r="2.6" fill="currentColor" />
+    <circle cx="16.5" cy="17.5" r="2.6" fill="currentColor" />
+    <path d="M8.8 10.7L14.2 7.8M8.8 13.3L14.2 16.2" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
   </svg>
 );
 
@@ -73,9 +75,16 @@ function Layout({ children, user }) {
           <Link 
             to="/dashboard/api-check" 
             className={`nav-link ${location.pathname === "/dashboard/api-check" ? "active" : ""}`}
-            style={{ fontWeight: 800, color: '#00f2fe' }}
+            style={{ fontWeight: 700, color: location.pathname === "/dashboard/api-check" ? '#F7C992' : undefined }}
           >
             API Check
+          </Link>
+          <Link 
+            to="/dashboard/credentials" 
+            className={`nav-link ${location.pathname === "/dashboard/credentials" ? "active" : ""}`}
+            style={{ fontWeight: 700, color: location.pathname === "/dashboard/credentials" ? '#F7C992' : undefined }}
+          >
+            Cloud Credentials
           </Link>
           <button className="nav-link" onClick={() => setIsModalOpen(true)}>
             Command Center
@@ -132,8 +141,8 @@ function ModelDashboard() {
     } catch { /* skip */ }
   };
 
-  const handleDeployed = (endpoint) => {
-    setModelData(prev => ({ ...prev, endpoint, deployedAt: new Date().toISOString() }));
+  const handleDeployed = (endpoint, apiKey) => {
+    setModelData(prev => ({ ...prev, endpoint, api_key: apiKey || prev?.api_key || "", deployedAt: new Date().toISOString() }));
     setStage("done");
   };
 
@@ -151,7 +160,7 @@ function ModelDashboard() {
           <button 
             className="neon-button-sm" 
             onClick={() => setIsScaled(!isScaled)}
-            style={isScaled ? {} : {background: 'linear-gradient(90deg, #9333ea, #4f46e5)'}}
+            style={isScaled ? {} : { background: '#F7C992', borderColor: '#F7C992', color: '#0E0E0E' }}
           >
             {isScaled ? "← Back to Predict" : "⚡ AI Auto-Scale"}
           </button>
@@ -211,6 +220,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<ModelDashboard />} />
               <Route path="api-check" element={<APICheck />} />
+              <Route path="credentials" element={<CloudCredentials apiBase={API_BASE} />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
