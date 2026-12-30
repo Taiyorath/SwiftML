@@ -4,6 +4,7 @@ import axios from "axios";
 
 export default function APICheck() {
   const [url, setUrl] = useState("");
+  const [apiKey, setApiKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
@@ -60,7 +61,8 @@ export default function APICheck() {
 
     try {
       const cleanUrl = url.replace(/\/$/, "");
-      const res = await axios.post(`${cleanUrl}/predict`, inputs);
+      const headers = apiKey.trim() ? { "X-API-Key": apiKey.trim() } : {};
+      const res = await axios.post(`${cleanUrl}/predict`, inputs, { headers });
       setResponse(res.data);
       setLatency(Date.now() - startTime);
     } catch (err) {
@@ -154,7 +156,21 @@ export default function APICheck() {
                 Neural Matrix Input
                 <span className="matrix-count">{metadata.features.length} Parameters</span>
               </h4>
-              
+
+              <div className="matrix-field" style={{ marginBottom: 18 }}>
+                <label>
+                  API Key (<code>X-API-Key</code>){metadata.auth_required ? " · Required" : " · Optional"}
+                </label>
+                <input
+                  type="text"
+                  placeholder="sk_swiftml_..."
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  className="form-input"
+                  style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}
+                />
+              </div>
+
               <div className="matrix-grid">
                 {metadata.features.map((f) => (
                   <div key={f} className="matrix-field">

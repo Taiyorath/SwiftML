@@ -11,6 +11,7 @@ export default function TestConsole({ endpoint, modelData }) {
   featureNames.forEach(n => { defaults[n] = inputSchema[n]?.example ?? 1.0; });
 
   const [inputs, setInputs] = useState(defaults);
+  const [apiKey, setApiKey] = useState(modelData?.api_key || "");
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +23,8 @@ export default function TestConsole({ endpoint, modelData }) {
     setLoading(true); setError(""); setResponse(null); setExplanation("");
     const t0 = Date.now();
     try {
-      const res = await axios.post(`${endpoint}/predict`, inputs);
+      const headers = apiKey.trim() ? { "X-API-Key": apiKey.trim() } : {};
+      const res = await axios.post(`${endpoint}/predict`, inputs, { headers });
       const reqLatency = Date.now() - t0;
       setLatency(reqLatency);
       setResponse(res.data);
@@ -79,6 +81,18 @@ export default function TestConsole({ endpoint, modelData }) {
       <div className="console-title">
         <span className="console-dot" />
         Live Test Console
+      </div>
+
+      <div className="input-group" style={{ marginBottom: 16 }}>
+        <label className="input-label">API Key (<code>X-API-Key</code>)</label>
+        <input
+          type="text"
+          className="input-field"
+          value={apiKey}
+          onChange={e => setApiKey(e.target.value)}
+          placeholder="sk_swiftml_..."
+          style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}
+        />
       </div>
 
       <div className="input-grid">

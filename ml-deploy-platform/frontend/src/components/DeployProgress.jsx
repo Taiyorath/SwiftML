@@ -88,7 +88,7 @@ export default function DeployProgress({ apiBase, modelData, onDeployed, onReset
             return;
           }
           if (data.step === "live" && data.endpoint) {
-            onDeployed(data.endpoint);
+            onDeployed(data.endpoint, data.api_key || "");
             return;
           }
         }

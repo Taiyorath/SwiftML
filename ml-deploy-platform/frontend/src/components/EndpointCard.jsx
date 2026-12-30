@@ -3,8 +3,11 @@ import TestConsole from "./TestConsole";
 
 export default function EndpointCard({ modelData, onReset }) {
   const [copied, setCopied] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(false);
+  const [showKey, setShowKey] = useState(false);
   const [showCard, setShowCard] = useState(false);
   const endpoint = modelData?.endpoint || "";
+  const apiKey = modelData?.api_key || "";
   const docs = modelData?.aiAnalysis?.api_docs || {};
   const modelCard = modelData?.aiAnalysis?.model_card || "";
   const inspection = modelData?.inspection || {};
@@ -12,6 +15,21 @@ export default function EndpointCard({ modelData, onReset }) {
   const copy = async (text) => {
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch {}
   };
+
+  const copyKey = async () => {
+    if (!apiKey) return;
+    try { await navigator.clipboard.writeText(apiKey); setCopiedKey(true); setTimeout(() => setCopiedKey(false), 1500); } catch {}
+  };
+
+  const curlWithKey = (() => {
+    const raw = docs.curl_example || `curl -X POST "${endpoint}/predict" \\\n  -H "Content-Type: application/json" \\\n  -d '{"feature_0": 1.0}'`;
+    if (!apiKey) return raw;
+    if (raw.includes("X-API-Key")) return raw;
+    return raw.replace(
+      /-H ["']Content-Type: application\/json["']/,
+      `-H "Content-Type: application/json" \\\n  -H "X-API-Key: ${apiKey}"`
+    );
+  })();
 
   return (
     <div>
@@ -54,12 +72,30 @@ export default function EndpointCard({ modelData, onReset }) {
         </div>
       </div>
 
+      {/* API Key Card */}
+      {apiKey && (
+        <div className="card" style={{ marginTop: 14 }}>
+          <span className="label-small">Secret API Key (Required in X-API-Key Header)</span>
+          <div className="endpoint-row">
+            <code className="endpoint-code" style={{ letterSpacing: showKey ? "0.02em" : "0.08em" }}>
+              {showKey ? apiKey : `${apiKey.slice(0, 14)}${"•".repeat(16)}`}
+            </code>
+            <button className="btn-ghost" onClick={() => setShowKey(s => !s)}>
+              {showKey ? "Hide" : "Reveal"}
+            </button>
+            <button className="btn-primary" onClick={copyKey}>
+              {copiedKey ? "✓ Copied" : "Copy Key"}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Curl example */}
-      {docs.curl_example && (
+      {(docs.curl_example || endpoint) && (
         <div className="card" style={{ marginTop: 14 }}>
           <span className="label-small">Quick Start — curl</span>
-          <pre style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--accent-2)", whiteSpace: "pre-wrap", lineHeight: 1.7 }}>
-            {docs.curl_example}
+          <pre style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--accent)", whiteSpace: "pre-wrap", lineHeight: 1.7 }}>
+            {curlWithKey}
           </pre>
         </div>
       )}
