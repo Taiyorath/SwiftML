@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import time
 
 from fastapi import APIRouter, HTTPException
@@ -30,10 +31,12 @@ async def deploy_stream(model_id: str, body: dict) -> StreamingResponse:
 
     def event_stream():
         build_dir = os.path.join(BUILD_DIR, model_id)
+        api_key = f"sk_swiftml_{secrets.token_urlsafe(24)}"
         try:
-            generate_all_files(filepath, inspection, model_id, build_dir)
+            generate_all_files(filepath, inspection, model_id, build_dir, api_key=api_key)
             for step in build_and_deploy(model_id, build_dir):
                 if step.get("step") == "live" and step.get("status") == "done":
+                    step["api_key"] = api_key
                     save_deployment({
                         "model_id": model_id,
                         "model_type": inspection.get("model_type", "unknown"),
@@ -41,6 +44,7 @@ async def deploy_stream(model_id: str, body: dict) -> StreamingResponse:
                         "filename": os.path.basename(filepath),
                         "endpoint": step.get("endpoint", ""),
                         "service_name": step.get("service_name", ""),
+                        "api_key": api_key,
                         "features": inspection.get("feature_names") or [f"feature_{i}" for i in range(inspection.get("input_count", 4))],
                         "deployedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                     })
