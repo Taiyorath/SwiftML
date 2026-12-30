@@ -3,7 +3,7 @@ load_dotenv()
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routers import upload, deploy, models, security, logs, costs, metrics, live_metrics
+from routers import upload, deploy, models, security, logs, costs, metrics, live_metrics, credentials
 
 app = FastAPI(title="ML Deploy Platform — MLOps Suite")
 
@@ -23,6 +23,7 @@ app.include_router(live_metrics.router, prefix="/api/live-metrics", tags=["live-
 app.include_router(security.router, prefix="/api/security", tags=["security"])
 app.include_router(logs.router, prefix="/api/logs", tags=["logs"])
 app.include_router(costs.router, prefix="/api/costs", tags=["costs"])
+app.include_router(credentials.router, prefix="/api/credentials", tags=["credentials"])
 
 @app.get("/health")
 def health():
